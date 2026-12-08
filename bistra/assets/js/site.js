@@ -48,10 +48,15 @@
         ? '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>'
         : '<svg viewBox="0 0 16 16"><path d="M5 3v10M11 3v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
     }
-    btn.addEventListener('click', function () { if (v.paused) v.play(); else v.pause(); });
+    btn.addEventListener('click', function () { v.dataset.user = 1; if (v.paused) v.play(); else v.pause(); });
     v.addEventListener('play', sync); v.addEventListener('pause', sync);
     if (reduce) { v.removeAttribute('autoplay'); v.pause(); }
     sync();
+  });
+  if (!reduce) $$('video[autoplay]').forEach(function (v) {
+    var go = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
+    go(); v.addEventListener('canplay', go, { once: true });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && v.paused && !v.dataset.user) go(); });
   });
   if (reduce) $$('video[autoplay]').forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); });
   $$('video').forEach(function (v) {
