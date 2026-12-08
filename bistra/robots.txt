@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /*/contact/complete/
+Sitemap: https://whaleguard.github.io/tiktokshop-partner/bistra/sitemap.xml

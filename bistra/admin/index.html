@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>BISTRA KOREA · Admin</title>
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+<header class="a-hdr">
+  <b class="a-logo">BISTRA KOREA <span>ADMIN</span></b>
+  <nav class="a-tabs" id="tabs" hidden>
+    <button data-tab="inq" class="on" data-i="t_inq">문의</button>
+    <button data-tab="posts" data-i="t_posts">인사이트</button>
+    <button data-tab="ent" data-i="t_ent">상태·제휴</button>
+    <button data-tab="staff" data-i="t_staff">관리자</button>
+  </nav>
+  <div class="a-right">
+    <select id="ui-lang" aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh">中文</option></select>
+    <span id="who" class="who"></span>
+    <button id="logout" class="a-btn ghost" hidden data-i="logout">로그아웃</button>
+  </div>
+</header>
+
+<main class="a-main">
+  <!-- auth -->
+  <section id="v-login" class="a-card narrow" hidden>
+    <h1 data-i="login_h">관리자 로그인</h1>
+    <p class="muted" data-i="login_p">이메일·비밀번호 로그인 후 OTP 앱(2단계 인증)이 필요합니다.</p>
+    <form id="f-login" class="stack">
+      <label><span data-i="email">이메일</span><input type="email" name="email" required autocomplete="username"></label>
+      <label><span data-i="password">비밀번호</span><input type="password" name="password" required minlength="8" autocomplete="current-password"></label>
+      <div class="row"><button class="a-btn" type="submit" data-i="login">로그인</button><button class="a-btn ghost" type="button" id="signup" data-i="signup">계정 만들기</button></div>
+      <p class="msg" id="login-msg" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="v-mfa" class="a-card narrow" hidden>
+    <h1 data-i="mfa_h">2단계 인증</h1>
+    <div id="mfa-enroll" hidden>
+      <p class="muted" data-i="mfa_enroll_p">Google Authenticator 등 OTP 앱으로 QR을 스캔한 뒤 6자리 코드를 입력하세요.</p>
+      <div class="qr" id="mfa-qr"></div>
+      <p class="mono small" id="mfa-secret"></p>
+    </div>
+    <p class="muted" id="mfa-verify-p" data-i="mfa_verify_p">OTP 앱의 6자리 코드를 입력하세요.</p>
+    <form id="f-mfa" class="stack">
+      <label><span>OTP</span><input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"></label>
+      <button class="a-btn" type="submit" data-i="verify">확인</button>
+      <p class="msg" id="mfa-msg" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="v-denied" class="a-card narrow" hidden>
+    <h1 data-i="denied_h">접근 권한 없음</h1>
+    <p class="muted" data-i="denied_p">이 계정은 관리자로 등록되어 있지 않습니다. 대표 관리자에게 권한을 요청하세요.</p>
+  </section>
+
+  <!-- inquiries -->
+  <section id="v-inq" class="view" hidden>
+    <div class="toolbar">
+      <select id="q-status"><option value="" data-i="all_status">전체 상태</option><option value="new">new</option><option value="review">review</option><option value="replied">replied</option><option value="closed">closed</option></select>
+      <select id="q-kind"><option value="" data-i="all_kind">전체 유형</option></select>
+      <select id="q-lang"><option value="" data-i="all_lang">전체 언어</option><option>ko</option><option>en</option><option>ja</option><option>zh</option></select>
+      <input id="q-country" data-ip="country" placeholder="국가">
+      <input id="q-text" data-ip="search" placeholder="이름·이메일·회사·접수번호">
+      <button class="a-btn ghost" id="q-reload" data-i="reload">새로고침</button>
+      <button class="a-btn ghost" id="q-csv" data-i="csv">CSV 내보내기</button>
+    </div>
+    <div class="split">
+      <div class="tbl-wrap"><table class="tbl" id="inq-tbl"><thead><tr><th data-i="c_date">접수</th><th data-i="c_ref">접수번호</th><th data-i="c_kind">유형</th><th data-i="c_name">이름·회사</th><th data-i="c_lang">언어</th><th data-i="c_status">상태</th><th data-i="c_assignee">담당</th></tr></thead><tbody></tbody></table><p class="muted pad" id="inq-empty" hidden data-i="empty">문의가 없습니다.</p></div>
+      <aside class="detail a-card" id="inq-detail" hidden></aside>
+    </div>
+  </section>
+
+  <!-- posts -->
+  <section id="v-posts" class="view" hidden>
+    <div class="toolbar"><button class="a-btn" id="p-new" data-i="new_post">새 글</button><select id="p-lang"><option value="" data-i="all_lang">전체 언어</option><option>ko</option><option>en</option><option>ja</option><option>zh</option></select></div>
+    <div class="split">
+      <div class="tbl-wrap"><table class="tbl" id="p-tbl"><thead><tr><th>slug</th><th data-i="c_lang">언어</th><th data-i="c_title">제목</th><th data-i="c_status">상태</th><th data-i="c_updated">수정</th></tr></thead><tbody></tbody></table></div>
+      <form class="detail a-card stack" id="p-form" hidden>
+        <input type="hidden" name="id">
+        <div class="row2"><label>slug<input name="slug" required pattern="[a-z0-9\-]{3,80}"></label><label><span data-i="c_lang">언어</span><select name="lang"><option>ko</option><option>en</option><option>ja</option><option>zh</option></select></label></div>
+        <div class="row2"><label><span data-i="category">분류</span><input name="category" value="guide"></label><label><span data-i="c_status">상태</span><select name="status"><option value="draft">draft</option><option value="review">review</option><option value="published">published</option></select></label></div>
+        <label><span data-i="c_title">제목</span><input name="title" required maxlength="160"></label>
+        <label><span data-i="summary">요약</span><textarea name="summary" rows="2" maxlength="400"></textarea></label>
+        <label><span data-i="cover">대표 이미지 URL</span><input name="cover" type="url"></label>
+        <label><span data-i="body">본문 (빈 줄로 문단 구분)</span><textarea name="body" rows="12"></textarea></label>
+        <p class="hint" data-i="post_rule">실적·수치·로고는 근거와 공개 동의가 확인된 경우에만 게시하세요.</p>
+        <div class="row"><button class="a-btn" type="submit" data-i="save">저장</button><button class="a-btn ghost danger" type="button" id="p-del" data-i="delete">삭제</button></div>
+        <p class="msg" id="p-msg" role="alert"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- entities -->
+  <section id="v-ent" class="view" hidden>
+    <div class="toolbar"><button class="a-btn" id="e-new" data-i="new_ent">새 항목</button><span class="muted small" data-i="ent_help">facility: seongsu / select / japan — data 예: {"status":{"ko":"운영 중","en":"Open","ja":"営業中","zh":"运营中"}}</span></div>
+    <div class="split">
+      <div class="tbl-wrap"><table class="tbl" id="e-tbl"><thead><tr><th>kind</th><th>key</th><th data-i="c_status">상태</th><th data-i="c_updated">수정</th></tr></thead><tbody></tbody></table></div>
+      <form class="detail a-card stack" id="e-form" hidden>
+        <input type="hidden" name="id">
+        <div class="row2"><label>kind<select name="kind"><option>facility</option><option>partner</option><option>credential</option><option>translation</option></select></label><label>key<input name="key" required maxlength="80"></label></div>
+        <label><span data-i="c_status">상태</span><select name="status"><option value="draft">draft</option><option value="review">review</option><option value="published">published</option></select></label>
+        <label>data (JSON)<textarea name="data" rows="10" class="mono">{}</textarea></label>
+        <p class="hint" data-i="ent_rule">공식 파트너·인증은 계약서·승인 근거 확인 후 published 로 바꾸세요.</p>
+        <div class="row"><button class="a-btn" type="submit" data-i="save">저장</button><button class="a-btn ghost danger" type="button" id="e-del" data-i="delete">삭제</button></div>
+        <p class="msg" id="e-msg" role="alert"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- staff -->
+  <section id="v-staff" class="view" hidden>
+    <div class="grid2">
+      <div class="a-card">
+        <h2 data-i="staff_h">관리자 계정</h2>
+        <table class="tbl"><thead><tr><th data-i="email">이메일</th><th data-i="role">권한</th><th data-i="c_date">등록</th></tr></thead><tbody id="s-tbody"></tbody></table>
+        <form id="s-form" class="stack" style="margin-top:18px">
+          <p class="muted small" data-i="staff_help">대상자가 먼저 계정을 만들어야 합니다. owner 만 변경할 수 있습니다.</p>
+          <div class="row2"><label><span data-i="email">이메일</span><input name="email" type="email" required></label>
+          <label><span data-i="role">권한</span><select name="role"><option>manager</option><option>viewer</option><option>owner</option><option value="remove" data-i="remove">권한 삭제</option></select></label></div>
+          <button class="a-btn" type="submit" data-i="apply">적용</button>
+          <p class="msg" id="s-msg" role="alert"></p>
+        </form>
+      </div>
+      <div class="a-card">
+        <h2 data-i="purge_h">보관기간 경과 문의 삭제</h2>
+        <p class="muted small" data-i="purge_p">개인정보 처리방침의 보관기간이 지난 문의와 첨부 기록을 삭제합니다. (owner, 최소 30일)</p>
+        <form id="purge-form" class="row" style="margin-top:14px"><input name="days" type="number" min="30" value="365" style="max-width:120px"><span data-i="days_older">일 지난 문의</span><button class="a-btn ghost danger" type="submit" data-i="delete">삭제</button></form>
+        <p class="msg" id="purge-msg" role="alert"></p>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="admin.js?v=1"></script>
+</body>
+</html>
