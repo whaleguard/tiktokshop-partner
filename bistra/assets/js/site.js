@@ -76,6 +76,37 @@
     rv.forEach(function (el) { io.observe(el); });
   } else rv.forEach(function (el) { el.classList.add('in'); });
 
+
+  /* ---------- company film (YouTube, KR/JP) ---------- */
+  function ytId(u) { var m = String(u || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/); return m ? m[1] : (/^[\w-]{11}$/.test(u) ? u : ''); }
+  function setupVideos(map) {
+    $$('[data-yt]').forEach(function (sec) {
+      var ids = {};
+      ['ko', 'ja'].forEach(function (k) { var id = ytId(map[k]); if (id) ids[k] = id; });
+      var keys = Object.keys(ids);
+      if (!keys.length) return;
+      var frame = sec.querySelector('iframe');
+      var pick = function (k) {
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + ids[k] + '?rel=0&modestbranding=1&playsinline=1';
+        $$('[data-v]', sec).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === k ? 'true' : 'false'); });
+      };
+      $$('[data-v]', sec).forEach(function (b) {
+        if (!ids[b.dataset.v]) b.hidden = true;
+        b.addEventListener('click', function () { pick(b.dataset.v); });
+      });
+      if (keys.length < 2) sec.querySelector('.vid-tabs').hidden = true;
+      pick(ids[sec.dataset.pref] ? sec.dataset.pref : keys[0]);
+      sec.hidden = false;
+    });
+  }
+  var ytSec = $('[data-yt]');
+  if (ytSec) {
+    var built = {}; try { built = JSON.parse(ytSec.dataset.yt || '{}'); } catch (e) {}
+    if (built.ko || built.ja) setupVideos(built);
+    else api('/rest/v1/bistra_entities?select=data&kind=eq.partner&key=eq.youtube&status=eq.published&limit=1')
+      .then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) { if (rows[0] && rows[0].data) setupVideos(rows[0].data); }).catch(function () {});
+  }
+
   /* ---------- CMS: facility / partner status ---------- */
   if ($('[data-facility]') || $('[data-status]')) {
     api('/rest/v1/bistra_entities?select=key,data&kind=eq.facility&status=eq.published').then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
@@ -148,6 +179,8 @@
   tabs.forEach(function (b) { b.addEventListener('click', function () { setKind(b.dataset.kind); }); });
   var qs = new URLSearchParams(location.search);
   setKind(qs.get('type') || 'brand');
+  var pkg = qs.get('pkg');
+  if (pkg && /^(START|GROWTH|COMMERCE)$/.test(pkg) && !form.elements.message.value) form.elements.message.value = 'Package: ' + pkg + '\n';
   var tgt = qs.get('target');
   if (tgt === 'kr2jp' || tgt === 'jp2kr') {
     var want = tgt === 'kr2jp' ? 'Japan' : 'Korea';
@@ -206,6 +239,7 @@
       else if (String(inp.value).trim()) out[inp.name] = String(inp.value).trim();
     });
     if (tgt) out.direction = tgt;
+    if (pkg) out.package = pkg;
     return out;
   }
 
