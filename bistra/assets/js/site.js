@@ -38,7 +38,10 @@
   });
 
   /* ---------- videos ---------- */
+  var ICON_PAUSE = '<svg viewBox="0 0 16 16"><path d="M5 3v10M11 3v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  var ICON_PLAY = '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>';
   $$('.vctl').forEach(function (btn) {
+    if (btn.parentNode.querySelector('.hero-reel')) return;
     var v = btn.parentNode.querySelector('video');
     if (!v) { btn.hidden = true; return; }
     function sync() {
@@ -78,25 +81,27 @@
 
 
 
-  /* ---------- hero background: company film (muted loop) ---------- */
-  var hy = $('[data-hero-yt]');
-  if (hy && hy.dataset.heroYt && !reduce) {
-    var hid = hy.dataset.heroYt;
-    var hf = document.createElement('iframe');
-    hf.src = 'https://www.youtube-nocookie.com/embed/' + hid + '?autoplay=1&mute=1&loop=1&playlist=' + hid + '&controls=0&modestbranding=1&playsinline=1&rel=0&disablekb=1&iv_load_policy=3';
-    hf.allow = 'autoplay; encrypted-media; picture-in-picture';
-    hf.title = 'BISTRA KOREA film'; hf.tabIndex = -1; hf.setAttribute('aria-hidden', 'true');
-    var hPaused = false;
-    hf.addEventListener('load', function () { if (!hPaused) setTimeout(function () { if (!hPaused) hy.classList.add('on'); }, 1200); });
-    hy.appendChild(hf);
-    var hvc = hy.closest('.hero').querySelector('.vctl');
-    if (hvc) {
-      hvc.addEventListener('click', function () {
-        hPaused = !hPaused;
-        if (hPaused) { hy.classList.remove('on'); hf.dataset.src = hf.src; hf.src = 'about:blank'; }
-        else { hf.src = hf.dataset.src; }
-      });
-    }
+  /* ---------- hero reel: city film + live-commerce samples, crossfade ---------- */
+  var reelBox = $('.hero-reel');
+  if (reelBox && !reduce) {
+    var vids = $$('video', reelBox), idx = 0, reelPaused = false, timer = null;
+    $$('video[data-reel]', reelBox).forEach(function (v) { v.src = v.dataset.reel; v.preload = 'auto'; });
+    var show = function (n) {
+      var prev = vids[idx]; idx = n; var cur = vids[idx];
+      cur.currentTime = 0; var p = cur.play(); if (p && p.catch) p.catch(function () {});
+      reelBox.classList.add('started');
+      vids.forEach(function (v) { v.classList.toggle('cur', v === cur); });
+      setTimeout(function () { if (prev !== cur) prev.pause(); }, 1500);
+    };
+    var next = function () { if (!reelPaused && !document.hidden) show((idx + 1) % vids.length); };
+    timer = setInterval(next, 5200);
+    var rc = reelBox.parentNode.querySelector('.vctl');
+    if (rc) rc.addEventListener('click', function () {
+      reelPaused = !reelPaused; var v = vids[idx];
+      if (reelPaused) v.pause(); else { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      rc.innerHTML = reelPaused ? ICON_PLAY : ICON_PAUSE;
+      rc.setAttribute('aria-label', reelPaused ? rc.dataset.play : rc.dataset.pause);
+    });
   }
 
   /* ---------- company film (YouTube, KR/JP) ---------- */
