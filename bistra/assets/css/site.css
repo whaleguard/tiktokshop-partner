@@ -295,6 +295,11 @@ ol.steps{padding:0;margin:0}
 
 .biz>*,.off-row>*,.steps>*,.net>*,.grid2>*,.grid3>*,.grid4>*,.guides>*,.related>*,.kv>*,.child-cards>*,.form>*,.form-wrap>*,.media-split>*,.cost>*{min-width:0}
 /* ---- 2027 plan blocks ---- */
+.hero-yt{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.2s}
+.hero-yt.on{opacity:1}
+.hero-yt iframe{position:absolute;top:50%;left:50%;width:max(100%,177.78vh);height:max(100%,56.25vw);transform:translate(-50%,-50%);border:0}
+.film-top{padding-top:clamp(48px,6vw,80px)}
+
 .status-strip{background:#0c1726;color:#e6ebf2;border-top:1px solid rgba(255,255,255,.08);font-size:14.5px}
 .status-strip .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:14px 0}
 .status-strip .tick{width:20px;height:20px;border-radius:50%;background:var(--pink) no-repeat center/11px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");flex:none}

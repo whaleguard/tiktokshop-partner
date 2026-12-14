@@ -77,6 +77,28 @@
   } else rv.forEach(function (el) { el.classList.add('in'); });
 
 
+
+  /* ---------- hero background: company film (muted loop) ---------- */
+  var hy = $('[data-hero-yt]');
+  if (hy && hy.dataset.heroYt && !reduce) {
+    var hid = hy.dataset.heroYt;
+    var hf = document.createElement('iframe');
+    hf.src = 'https://www.youtube-nocookie.com/embed/' + hid + '?autoplay=1&mute=1&loop=1&playlist=' + hid + '&controls=0&modestbranding=1&playsinline=1&rel=0&disablekb=1&iv_load_policy=3';
+    hf.allow = 'autoplay; encrypted-media; picture-in-picture';
+    hf.title = 'BISTRA KOREA film'; hf.tabIndex = -1; hf.setAttribute('aria-hidden', 'true');
+    var hPaused = false;
+    hf.addEventListener('load', function () { if (!hPaused) setTimeout(function () { if (!hPaused) hy.classList.add('on'); }, 1200); });
+    hy.appendChild(hf);
+    var hvc = hy.closest('.hero').querySelector('.vctl');
+    if (hvc) {
+      hvc.addEventListener('click', function () {
+        hPaused = !hPaused;
+        if (hPaused) { hy.classList.remove('on'); hf.dataset.src = hf.src; hf.src = 'about:blank'; }
+        else { hf.src = hf.dataset.src; }
+      });
+    }
+  }
+
   /* ---------- company film (YouTube, KR/JP) ---------- */
   function ytId(u) { var m = String(u || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/); return m ? m[1] : (/^[\w-]{11}$/.test(u) ? u : ''); }
   function setupVideos(map) {
